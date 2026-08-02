@@ -1,6 +1,6 @@
 """Renders walked scenario items into a readable transcript."""
 
-from .scenario import Choice, Line
+from .scenario import Choice, Line, Note
 
 _RULE = "=" * 78
 _THIN = "-" * 78
@@ -21,12 +21,18 @@ def render(items, title, stats, show_voice=False):
     source = None
 
     for item in items:
+        if isinstance(item, Note):
+            out.extend(["", _THIN, item.text, _THIN, ""])
+            # Force the next line to reprint its route and source headings.
+            route = source = object()
+            continue
+
         if isinstance(item, Choice):
             out.extend(["", _THIN, "CHOICE — the game branches here:"])
             for index, target in enumerate(item.targets, 1):
                 out.append(f"  {index}. route '{target}'")
             out.extend([
-                "Both routes are transcribed below, each marked with its route name.",
+                "Each route is transcribed below, marked with its route name.",
                 _THIN,
                 "",
             ])

@@ -50,7 +50,6 @@ from extract import (
     DEFAULT_OUTPUT,
     GAME_DIR,
     PROJECT_DIR,
-    SCENARIO_ENTRY,
     ExtractionError,
     extract,
     normalise_path,
@@ -78,7 +77,9 @@ def load_settings():
     defaults = {
         "game_dir": str(GAME_DIR),
         "out_name": DEFAULT_OUTPUT,
-        "entry": SCENARIO_ENTRY,
+        # "auto" means: work out where the story starts. Naming a script here
+        # only helps when you already know the game's layout.
+        "entry": "auto",
         "show_voice": False,
     }
     try:
@@ -174,11 +175,17 @@ class ExtractorApp:
         ttk.Entry(options, textvariable=self.entry_script, width=14).grid(
             row=0, column=3, sticky="ew", padx=(8, 0)
         )
+        ttk.Label(
+            options,
+            text='Leave "Start script" as auto unless you know which script the '
+                 "story begins at.",
+            foreground="#666666",
+        ).grid(row=1, column=0, columnspan=4, sticky="w", pady=(6, 0))
         ttk.Checkbutton(
             options,
             text="Note the voice clip beside each spoken line",
             variable=self.show_voice,
-        ).grid(row=1, column=0, columnspan=4, sticky="w", pady=(10, 0))
+        ).grid(row=2, column=0, columnspan=4, sticky="w", pady=(8, 0))
 
         actions = ttk.Frame(frame)
         actions.grid(row=3, column=0, columnspan=3, sticky="ew", pady=(0, 10))
@@ -251,7 +258,8 @@ class ExtractorApp:
             result = extract(
                 folder,
                 out_name=out_name or DEFAULT_OUTPUT,
-                entry=entry or SCENARIO_ENTRY,
+                # A blank field means "work it out", not "use scr.ks".
+                entry=entry,
                 show_voice=show_voice,
                 progress=lambda msg: self.messages.put(("log", msg)),
             )
@@ -282,6 +290,7 @@ class ExtractorApp:
         self.say("")
         self.say(f"title        : {result['title']}")
         self.say(f"scripts read : {result['scripts']}")
+        self.say(f"read as      : {result['reading']}")
         self.say(f"text lines   : {result['lines']}")
         self.say(f"speakers     : {result['speakers']}")
         self.say(f"branches     : {result['choices']}")
