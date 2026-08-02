@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+output/
+
+# PyInstaller build artifacts from build_exe.bat
+build/
+dist/
+*.spec
